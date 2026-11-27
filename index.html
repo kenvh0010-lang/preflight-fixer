@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preflight Fixer: local CSV cleaner, Docker Compose linter and Cron debugger</title>
+<meta name="description" content="Validate and clean Shopify or WooCommerce CSV imports, audit Docker Compose files for exposed database ports and hardcoded secrets, and compute the next 5 UTC cron runs inside your browser.">
+<meta name="theme-color" content="#0A5563">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Preflight Fixer: local CSV cleaner, Docker Compose linter and Cron debugger">
+<meta property="og:description" content="Run CSV RFC 4180 cleanup, Docker Compose security checks and Cron UTC run calculation locally in your browser without sending files to a server.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Preflight Fixer">
+<meta name="twitter:description" content="Local browser validator for CSV imports, Docker Compose files and 5-field Cron schedules.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#csv-tool">Skip to the validators</a>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="#top">Preflight Fixer</a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#csv-tool">CSV Cleaner</a>
+      <a href="#docker-tool">Compose Linter</a>
+      <a href="#cron-tool">Cron Debugger</a>
+      <a href="#pro" id="nav-pro" hidden>Pro Kit</a>
+      <a href="#rules">Rules reference</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <h1>Catch broken CSV imports, risky Compose ports and bad cron jobs before deploy</h1>
+      <p class="lede">Three deterministic validators for store operators and backend engineers. Drop in your real catalog CSV, production Compose file or cron schedule to get line-by-line diagnostics and a clean RFC 4180 export.</p>
+      <p class="lede">Every check executes locally in your browser memory. No file, secret or row is uploaded to any server.</p>
+    </div>
+  </section>
+
+  <section class="block" id="csv-tool" aria-labelledby="csv-h">
+    <div class="wrap">
+      <h2 id="csv-h">1. CSV Import Cleaner and Validator</h2>
+      <p class="lede">Checks column count drift per line, UTF-8 BOM presence, spreadsheet formula triggers (ASCII and fullwidth Unicode) and duplicate Handle or SKU keys. Exports a sanitized RFC 4180 file ready for Shopify, WooCommerce or spreadsheet tools.</p>
+      <noscript><p class="note">JavaScript is required to run the local validator in your browser.</p></noscript>
+      <div class="tool-grid">
+        <div class="panel">
+          <h3>CSV input</h3>
+          <div class="fields">
+            <div class="field">
+              <label for="csv-mode">Catalog preset</label>
+              <select id="csv-mode">
+                <option value="shopify">Shopify Products CSV</option>
+                <option value="woocommerce">WooCommerce Products CSV</option>
+                <option value="generic">Generic RFC 4180 CSV</option>
+              </select>
+              <small>Selects required column checks and duplicate key rules.</small>
+            </div>
+            <div class="field">
+              <label for="csv-file">Load local .csv file</label>
+              <input id="csv-file" type="file" accept=".csv,text/csv,text/plain">
+              <small>Read locally via FileReader. Nothing is uploaded.</small>
+            </div>
+          </div>
+          <div class="field">
+            <label for="csv-input">Paste or edit CSV rows</label>
+            <textarea id="csv-input" rows="10" spellcheck="false" aria-describedby="csv-input-hint"></textarea>
+            <small id="csv-input-hint">Sample rows include a formula trigger, a duplicate SKU and a short row so you can see each check in action.</small>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-main" id="csv-run">Validate CSV</button>
+            <button type="button" class="btn" id="csv-download">Download clean RFC 4180 CSV</button>
+            <button type="button" class="btn" id="csv-sample-bad">Load issue sample</button>
+            <button type="button" class="btn" id="csv-sample-clean">Load clean sample</button>
+          </div>
+        </div>
+
+        <section class="panel" aria-labelledby="csv-res-h">
+          <h3 id="csv-res-h">CSV audit result</h3>
+          <p id="csv-status" class="status" role="status"></p>
+          <dl id="csv-summary" class="rows"></dl>
+          <div class="target-box">
+            <h3>Line findings</h3>
+            <ul id="csv-findings" class="finding-list"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="docker-tool" aria-labelledby="docker-h">
+    <div class="wrap">
+      <h2 id="docker-h">2. Docker Compose Security and Reliability Linter</h2>
+      <p class="lede">Audits service definitions for public database ports bound to 0.0.0.0 (MySQL 3306, PostgreSQL 5432, Redis 6379, MongoDB 27017), mutable <code>:latest</code> tags, missing restart policies, missing memory limits and plaintext credentials in environment blocks.</p>
+      <div class="tool-grid">
+        <div class="panel">
+          <h3>docker-compose.yml input</h3>
+          <div class="field">
+            <label for="docker-file">Load local Compose file (.yml or .yaml)</label>
+            <input id="docker-file" type="file" accept=".yml,.yaml,text/yaml,text/plain">
+          </div>
+          <div class="field">
+            <label for="docker-input">Paste or edit Compose YAML</label>
+            <textarea id="docker-input" rows="12" spellcheck="false" aria-describedby="docker-hint"></textarea>
+            <small id="docker-hint">Checks run as you type. Environment secrets stayed in browser RAM only.</small>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-main" id="docker-run">Lint Compose YAML</button>
+            <button type="button" class="btn" id="docker-sample-bad">Load risky sample</button>
+            <button type="button" class="btn" id="docker-sample-clean">Load hardened sample</button>
+          </div>
+        </div>
+
+        <section class="panel" aria-labelledby="docker-res-h">
+          <h3 id="docker-res-h">Compose lint findings</h3>
+          <p id="docker-status" class="status" role="status"></p>
+          <dl id="docker-summary" class="rows"></dl>
+          <div class="target-box">
+            <h3>Service diagnostics</h3>
+            <ul id="docker-findings" class="finding-list"></ul>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="cron-tool" aria-labelledby="cron-h">
+    <div class="wrap">
+      <h2 id="cron-h">3. Cron Expression Parser and Next-5-Runs Debugger</h2>
+      <p class="lede">Parses standard 5-field cron expressions (minute, hour, day-of-month, month, day-of-week), translates them into plain English, warns on every-minute schedules and lists the exact next 5 execution timestamps in UTC.</p>
+      <div class="tool-grid">
+        <div class="panel">
+          <h3>Cron schedule</h3>
+          <div class="field">
+            <label for="cron-input">5-field Cron expression</label>
+            <input id="cron-input" type="text" value="*/15 2-6 * * 1-5" spellcheck="false" aria-describedby="cron-hint cron-err">
+            <small id="cron-hint">Format: minute (0 to 59) hour (0 to 23) day-of-month (1 to 31) month (1 to 12 or JAN to DEC) day-of-week (0 to 7 or SUN to SAT).</small>
+            <span id="cron-err" class="field-err" role="status"></span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-main" id="cron-run">Evaluate Cron</button>
+            <button type="button" class="btn" data-cron="* * * * *">Every minute (* * * * *)</button>
+            <button type="button" class="btn" data-cron="0 3 * * *">Daily 03:00 UTC</button>
+            <button type="button" class="btn" data-cron="30 9 1,15 * *">1st and 15th 09:30 UTC</button>
+            <button type="button" class="btn" data-cron="0 0 * * 0">Weekly Sunday</button>
+          </div>
+        </div>
+
+        <section class="panel" aria-labelledby="cron-res-h">
+          <h3 id="cron-res-h">Schedule breakdown and next 5 UTC runs</h3>
+          <p id="cron-status" class="status" role="status"></p>
+          <p id="cron-explanation" class="lede"></p>
+          <dl id="cron-fields" class="rows"></dl>
+          <div class="target-box">
+            <h3>Warnings</h3>
+            <ul id="cron-warnings" class="finding-list"></ul>
+          </div>
+          <div class="target-box">
+            <h3>Next 5 runs (UTC)</h3>
+            <ol id="cron-runs" class="run-list"></ol>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="pro" aria-labelledby="pro-h" hidden>
+    <div class="wrap">
+      <div class="pro-box">
+        <h2 id="pro-h">Preflight Fixer Pro Offline Kit</h2>
+        <p id="pro-price" class="price" hidden></p>
+        <p>Single self-contained HTML file that runs offline with zero external requests, saves local profiles and exports combined Markdown and JSON audit reports for pull requests or compliance tickets.</p>
+        <ul>
+          <li>Offline single-file application with embedded CSS and validation engine</li>
+          <li>One-click Markdown and JSON audit report download across CSV, Compose and Cron</li>
+          <li>Browser localStorage workspace snapshot export and restore</li>
+        </ul>
+        <div class="btn-row" id="pro-action" hidden></div>
+        <div id="pro-crypto" class="crypto-box" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="rules" aria-labelledby="rules-h">
+    <div class="wrap">
+      <h2 id="rules-h">What each preflight check verifies</h2>
+      <div class="two">
+        <div>
+          <h3>CSV RFC 4180 and injection rules</h3>
+          <p>Spreadsheet applications execute cells starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, tab, carriage return or fullwidth variants (<code>U+FF1D</code>, <code>U+FF0B</code>, <code>U+FF0D</code>, <code>U+FF20</code>). The cleaner prepends a single apostrophe to neutralize formula execution, quotes cells containing commas or newlines, doubles internal quotes and prepends a UTF-8 BOM (<code>\uFEFF</code>).</p>
+        </div>
+        <div>
+          <h3>Docker Compose and Cron rules</h3>
+          <p>Publishing database ports without <code>127.0.0.1:</code> exposes data stores on <code>0.0.0.0</code>, often bypassing host firewalls that Docker alters via iptables. Cron evaluation follows standard Vixie cron rules: when both day-of-month and day-of-week are restricted, execution occurs when either field matches.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Preflight Fixer runs locally in your browser. Review generated CSV files, Compose manifests and cron schedules against your staging environment before production deployment.</p>
+  </div>
+</footer>
+
+<script src="engine.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
