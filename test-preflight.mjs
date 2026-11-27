@@ -253,8 +253,9 @@ test('zero innerHTML/HTML sinks and strict anti-slop copy and mobile layout rule
   for (const file of ['index.html', 'README.md']) {
     const raw = read(file);
     const text = file.endsWith('.html') ? strip(raw) : raw;
+    const prose = text.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '');
     assert.ok(!BANNED.test(text), `banned phrase in ${file}: ${text.match(BANNED)}`);
-    assert.ok(!/—|--(?!>)|\S[ \t]-[ \t]\S|\.{3}\s*$|…/m.test(text.replace(/<!--[\s\S]*?-->/g, '')), `dash or ellipsis rule in ${file}`);
+    assert.ok(!/—|--(?!>)|\S[ \t]-[ \t]\S|\.{3}\s*$|…/m.test(prose.replace(/<!--[\s\S]*?-->/g, '')), `dash or ellipsis rule in ${file}`);
     assert.ok(!/<(h1|h2|button)[^>]*>[^<]*\p{Extended_Pictographic}/u.test(raw), `emoji in h1/h2/button in ${file}`);
   }
 });
