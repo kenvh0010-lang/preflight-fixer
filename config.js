@@ -4,6 +4,6 @@ globalThis.PREFLIGHT_CONFIG = {
   "gumroadUrl": "",
   "proPriceUsd": 19,
   "usdtBep20": "0xae6fff7529EbBb267E0FB4e19D3B4f120d56eC9E",
-  "usdtTrc20": "",
-  "contactEmail": ""
+  "usdtTrc20": "TMj9AsYVNN5nhC2xRCWmDKQDoBMhEYMB9j",
+  "contactEmail": "kenvh0010@gmail.com"
 };
