@@ -268,6 +268,11 @@
         rows.push(row);
       }
       if (email) rows.push(make('small', '', `Contact email: ${email}`));
+      const payRow = make('div', 'btn-row');
+      const payLink = make('a', 'btn btn-main', 'Pay $19 with USDT (Instant Auto-Download)');
+      Object.assign(payLink, { href: 'https://pay.183-81-33-66.sslip.io/?sku=preflight-pro', target: '_blank', rel: 'noopener noreferrer' });
+      payRow.append(payLink);
+      rows.push(payRow);
       cryptoBox.replaceChildren(...rows);
       cryptoBox.hidden = false;
     } else if (email) {
