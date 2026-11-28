@@ -1,11 +1,9 @@
-/* Site settings for Preflight Fixer.
-   Leave checkout links, wallet addresses and contact email empty while previewing.
-   When empty, checkout buttons and wallet blocks stay completely hidden. */
+/* Auto-managed by @Agent_orca_bot /vi. Empty values stay hidden. */
 globalThis.PREFLIGHT_CONFIG = {
-  polarUrl: '',
-  gumroadUrl: '',
-  proPriceUsd: 19,
-  usdtBep20: '',
-  usdtTrc20: '',
-  contactEmail: ''
+  "polarUrl": "",
+  "gumroadUrl": "",
+  "proPriceUsd": 19,
+  "usdtBep20": "0xae6fff7529EbBb267E0FB4e19D3B4f120d56eC9E",
+  "usdtTrc20": "",
+  "contactEmail": ""
 };
